@@ -16,10 +16,12 @@ const TEXT = [
 
 const text = TEXT.join("\n") + "\n";
 
-// Write to the grader's output path, and to a local copy for verification.
-const targets = ["/output/entry.txt", "out/entry.txt"];
+// Write to the grader's output path; the local copy is best-effort only.
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-for (const target of targets) {
-  mkdirSync(target.slice(0, target.lastIndexOf("/")) || ".", { recursive: true });
-  writeFileSync(target, text, "utf8");
-}
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(`${outputDir}/entry.txt`, text, "utf8");
+try {
+  mkdirSync("out", { recursive: true });
+  writeFileSync("out/entry.txt", text, "utf8");
+} catch { /* local copy is optional on a read-only filesystem */ }
